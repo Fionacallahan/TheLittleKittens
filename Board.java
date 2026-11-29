@@ -1,153 +1,126 @@
-public class Board
-{
+import java.util.Hashmap;
+import java.util.Map;
+
+public class Board {
     //assigned to Darrell Cenido
     //board will contain a matrix of Cells, which is also a class 
 
-    /*
-Normal Puzzle 1 (6 x 6)
-{
-  "start": [
-    ["D0","D0","D0","E0","E0","B0"],
-    ["A0","D0","D0","E0","E0","E0"],
-    ["A0","A0","D0","C0","C0","E0"],
-    ["A0","D0","D0","C0","C0","E0"],
-    ["F0","F0","D1","D0","C0","E0"],
-    ["F0","F0","D0","C0","C0","C0"]
-  ],
-  "solution": [
-    ["D0","D0","D0","E0","E0","B1"],
-    ["A0","D0","D0","E1","E0","E0"],
-    ["A0","A1","D0","C0","C0","E0"],
-    ["A0","D0","D0","C0","C1","E0"],
-    ["F0","F0","D1","D0","C0","E0"],
-    ["F1","F0","D0","C0","C0","C0"]
-  ]
-}
+    private final Cell[][] grid;
+    private final int size;
 
-Normal Puzzle 2 (6 x 6)
-{
-  "start": [
-    ["F0","F0","F0","E0","E0","E1"],
-    ["F0","F0","E0","E0","E0","E0"],
-    ["F0","F0","A0","A0","E0","C0"],
-    ["B0","D0","A0","B0","E0","C0"],
-    ["B0","B0","A0","B0","C0","C0"],
-    ["B0","B0","B0","B0","B0","B0"]
-  ],
-  "solution": [
-    ["F0","F0","F0","E0","E0","E1"],
-    ["F1","F0","E0","E0","E0","E0"],
-    ["F0","F0","A0","A1","E0","C0"],
-    ["B0","D1","A0","B0","E0","C0"],
-    ["B0","B0","A0","B0","C1","C0"],
-    ["B0","B0","B1","B0","B0","B0"]
-  ]
-}
+    // Accepts 2D String array from Level
+    public Board(String[][] startData) {
+        this.size = startData.length;
+        this.grid = new Cell[size][size];
+        loadBoard(startData);
+    }
 
-Hard Puzzle 1 (8 x 8)
-{
-  "start": [
-    ["H0","H0","H0","H0","H0","H0","H0","H0"],
-    ["H0","H0","H0","H0","A0","A0","A0","A0"],
-    ["H0","H0","C0","F0","F0","A0","B0","A0"],
-    ["G0","G0","C1","C0","F0","A0","B0","B0"],
-    ["D0","G0","G0","C0","F0","B0","B0","B0"],
-    ["D0","G0","G0","C0","C0","C0","B0","B0"],
-    ["D0","E0","E0","E0","E0","C0","B0","B0"],
-    ["D0","D0","D0","E0","E0","C0","B0","B0"]
-  ],
-  "solution": [
-    ["H0","H0","H0","H0","H0","H1","H0","H0"],
-    ["H0","H0","H0","H0","A0","A0","A0","A1"],
-    ["H0","H0","C0","F0","F1","A0","B0","A0"],
-    ["G0","G0","C1","C0","F0","A0","B0","B0"],
-    ["D0","G0","G0","C0","F0","B0","B1","B0"],
-    ["D0","G1","G0","C0","C0","C0","B0","B0"],
-    ["D0","E0","E0","E1","E0","C0","B0","B0"],
-    ["D1","D0","D0","E0","E0","C0","B0","B0"]
-  ]
-}
+    private void loadBoard(String[][] startData) {
+        for (int r = 0; r < size; r++) {
+            for (int c = 0; c < size; c++) {
+                String token = startData[r][c];
+                char region = token.charAt(0);
+                boolean hasSpike = (token.charAt(1) == '1');
 
-Hard Puzzle 2 (8 x 8)
-{
-  "start": [
-    ["B0","F0","F0","E0","E0","E0","E0","E0"],
-    ["B0","F0","F0","F0","G0","G0","E0","A0"],
-    ["B0","B0","B0","F0","G0","G0","A0","A0"],
-    ["B0","B0","B0","A0","A0","A0","A0","A0"],
-    ["H0","H0","B0","D0","D0","A0","A0","A0"],
-    ["H0","H0","B0","B0","B0","B0","A0","A0"],
-    ["H0","H0","H0","B1","C0","C0","A0","A0"],
-    ["H0","C0","C0","C0","C0","C0","A0","A0"]
-  ],
-  "solution": [
-    ["B0","F0","F0","E0","E0","E0","E1","E0"],
-    ["B0","F0","F1","F0","G0","G0","E0","A0"],
-    ["B0","B0","B0","F0","G0","G1","A0","A0"],
-    ["B0","B0","B0","A0","A0","A0","A0","A1"],
-    ["H0","H0","B0","D0","D1","A0","A0","A0"],
-    ["H1","H0","B0","B0","B0","B0","A0","A0"],
-    ["H0","H0","H0","B1","C0","C0","A0","A0"],
-    ["H0","C1","C0","C0","C0","C0","A0","A0"]
-  ]
-}
-
-Ultrahard Puzzle 1 (9 x 9)
-{
-  "start": [
-    ["H0","H0","H0","H0","H0","C0","C0","I0","E0"],
-    ["H0","H0","H0","H0","H0","I0","I0","I0","E0"],
-    ["H0","H0","H0","H0","I0","I0","F0","I0","E0"],
-    ["H0","I0","I0","I0","I0","I0","F0","E0","E0"],
-    ["I0","I0","B0","I0","A0","A0","F0","E0","E0"],
-    ["I0","B0","B0","B0","E0","E0","E0","E0","D0"],
-    ["I0","B0","E0","B0","E0","G0","G0","E0","D0"],
-    ["I0","B0","E0","E0","E0","E0","G0","G0","D0"],
-    ["I0","B0","B0","G0","G0","G0","G0","D0","D0"]
-  ],
-  "solution": [
-    ["H0","H0","H0","H0","H0","C1","C0","I0","E0"],
-    ["H1","H0","H0","H0","H0","I0","I0","I0","E0"],
-    ["H0","H0","H0","H0","I0","I0","F1","I0","E0"],
-    ["H0","I0","I1","I0","I0","I0","F0","E0","E0"],
-    ["I0","I0","B0","I0","A1","A0","F0","E0","E0"],
-    ["I0","B0","B0","B0","E0","E0","E0","E1","D0"],
-    ["I0","B1","E0","B0","E0","G0","G0","E0","D0"],
-    ["I0","B0","E0","E0","E0","E0","G0","G0","D1"],
-    ["I0","B0","B0","G1","G0","G0","G0","D0","D0"]
-  ]
-}
-
-Ultrahard Puzzle 2 (9 x 9)
-{
-  "start": [
-    ["C0","A0","A0","A0","A0","A0","A0","A0","A0"],
-    ["C0","C0","A0","C0","A0","A0","A0","B0","B0"],
-    ["C0","C0","C0","C0","A0","A0","A0","A0","B0"],
-    ["C0","C0","C0","F0","I0","A0","B0","A0","B0"],
-    ["C0","F0","F0","F0","I0","H0","B0","B0","B0"],
-    ["C0","F0","H0","H0","H0","H0","H0","H0","E0"],
-    ["F0","F0","H0","D0","D0","D0","H0","D0","D0"],
-    ["H0","H0","H0","G0","D0","D0","D0","D0","D0"],
-    ["H0","H0","G0","G0","G0","G0","D0","D0","D0"]
-  ],
-  "solution": [
-    ["C0","A0","A0","A0","A0","A1","A0","A0","A0"],
-    ["C0","C0","A0","C0","A0","A0","A0","B1","B0"],
-    ["C1","C0","C0","C0","A0","A0","A0","A0","B0"],
-    ["C0","C0","C0","F0","I1","A0","B0","A0","B0"],
-    ["C0","F1","F0","F0","I0","H0","B0","B0","B0"],
-    ["C0","F0","H0","H0","H0","H0","H0","H0","E1"],
-    ["F0","F0","H1","D0","D0","D0","H0","D0","D0"],
-    ["H0","H0","H0","G0","D0","D0","D1","D0","D0"],
-    ["H0","H0","G0","G1","G0","G0","D0","D0","D0"]
-  ]
-}
-
-    */
+                Object initialObj = hasSpike ? new Spike() : null;
+                grid[r][c] = new Cell(region, initialObj, hasSpike);
+            }
+        }
+    }
 
     //getCell
+    public Cell getCell(int row, int col) {
+        if (isValidCoordinaate(row, col)) {
+            return grid[row][col];
+        }
+        return null;
+    }
+
     //placeObject
-    //isCompleted
+    public boolean placeObject(int row, int col, Object obj) {
+        Cell cell = getCell(row, col);
+        if (cell == null) {
+            return false;
+        }
+        return cell.setObject(obj);
+    }
+
     //removeObject
+    public boolean removeObject(int row, int col) {
+        Cell cell = getCell(row, col);
+        if (cell == null) {
+            return false;
+        }
+        return cell.removeObject();
+    }
+
+    //isCompleted
+    public boolean isCompleted() {
+        Map<Character, Integer> regionCounts = new HashMap<>();
+
+        // checks row validity
+        for (int r = 0; r < size; r++) {
+            int rowSpikeCount = 0;
+            for (int c = 0; c < size; c++) {
+                Cell current = grid[r][c];
+                regionCounts.putIfAbsent(current.getRegion(), 0);
+
+                if (current.hasSpike()) {
+                    rowSpikeCount++;
+                    regionCounts.put(current.getRegion(), regionCounts.get(current.getRegion()) + 1);
+
+                    if (hasAdjacentSpike(r, c)) {
+                        return false;
+                    }
+                }
+            }
+            if (rowSpikeCount != 1) {
+                return false;
+            }
+        }
+
+        // checks col validity
+        for (int c = 0; c < size; c++) {
+            int colSpikeCount = 0;
+            for (int r = 0; r < size; r++) {
+                if (grid[r][c].hasSpike()) {
+                    colSpikeCount++;
+                }
+            }
+            if (colSpikeCount != 1) {
+                return false;
+            }
+        }
+
+        // checks region validity
+        for (int count : regionCounts.values()) {
+            if (count != 1) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private boolean hasAdjacentSpike(int row, int col) {
+        for (int pr = -1; pr <= 1; pr++) {
+            for (int pc = -1; pc <= 1; pc++) {
+                if (pr == 0 && pc == 0) continue;
+                int nr = row + pr;
+                int nc = col + pc;
+                if (isValidCoordinate(nr, nc) && grid[nr][nc].hasSpike()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public boolean isValidCoordinate(int row, int col) {
+        return row >= 0 && row < size && col >= 0 && col < size;
+    }
 }
