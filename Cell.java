@@ -1,11 +1,11 @@
 public class Cell {
-    private char region;
-    private boolean hasCat;
-    private boolean isLocked;
+    private final char region;
+    private final boolean isLocked;
+    private Object occupant; // Holds Spike, X, CrossOut, or null
 
-    public Cell(char region, boolean hasCat, boolean isLocked) {
+    public Cell(char region, Object occupant, boolean isLocked) {
         this.region = region;
-        this.hasCat = hasCat;
+        this.occupant = occupant;
         this.isLocked = isLocked;
     }
 
@@ -13,22 +13,39 @@ public class Cell {
         return region;
     }
 
-    public boolean hasCat() {
-        return hasCat;
-    }
-
-    public boolean setHasCat(boolean hasCat) {
-        if (!isLocked) {
-            this.hasCat = hasCat;
-        }
-    }
-
     public boolean isLocked() {
         return isLocked;
     }
 
+    public Object getObject() {
+        return occupant;
+    }
+
+    public boolean isEmpty() {
+        return occupant == null; 
+    }
+
+    // Helper for GameRules: checks if this cell specifically holds a Spike (and not an X)
+    public boolean hasSpike() {
+        return occupant instanceof Spike;
+    }
+
+    // Preserves starting clues
+    public boolean setObject(Object occupant) {
+        if (isLocked) {
+            return false;
+        }
+        this.occupant = occupant;
+        return true;
+    }
+
+    public boolean removeObject() {
+        return setObject(null);
+    }
+
     @Override
     public String toString() {
-        return "" + region + (hasCat ? "1" : "0");
+        String status = hasSpike() ? "1" : (occupant != null ? "X" : "0"); 
+        return "" + region + status;
     }
 }
