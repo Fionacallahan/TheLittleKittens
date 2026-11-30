@@ -1,4 +1,4 @@
-import java.util.Hashmap;
+import java.util.HashMap;
 import java.util.Map;
 
 public class Board {
@@ -30,7 +30,7 @@ public class Board {
 
     //getCell
     public Cell getCell(int row, int col) {
-        if (isValidCoordinaate(row, col)) {
+        if (isValidCoordinate(row, col)) {
             return grid[row][col];
         }
         return null;
