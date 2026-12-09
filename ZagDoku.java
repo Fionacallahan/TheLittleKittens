@@ -51,6 +51,8 @@ public class ZagDoku
     public void startGame()
     {
         // TODO: Ask for the player's name and which level they want to play.
+    	player = new Player();
+    	
         board = new Board(Level.firstPuzzle());
         window = new ZagDokuWindow(this, board);
         displayBoard();

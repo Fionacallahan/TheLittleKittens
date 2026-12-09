@@ -1,9 +1,20 @@
+
 public class Player { 
     
     private String name;
+    private String icon;
     private int mistakes;
     private int score;
     private int lives;
+    
+    public Player()
+    {
+    	name = "Player 1";
+    	mistakes = 0;
+    	score = 0;
+    	lives = 3;
+    	icon = "default";
+    }
 
     public String getName()
     {
@@ -20,9 +31,10 @@ public class Player {
         return mistakes;
     }
 
-    public void addMistake(int mistakes)
+    public void addMistake()
     {
-        this.mistakes = mistakes + 1;
+        this.mistakes++;
+        this.lives--;
     }
 
     public int getScore()
@@ -33,6 +45,10 @@ public class Player {
     public void setScore(int score)
     {
         this.score = score;
+    }
+    public void addScore(int points)
+    {
+    	this.score += points;
     }
 
     public int getLives()
@@ -46,10 +62,17 @@ public class Player {
 
     }
 
-    public void loseLife(int lives)
+    public void loseLife()
     {
-        this.lives = lives - 1;
+        this.lives--;
     }
-
+    public String getIcon()
+    {
+    	return icon;
+    }
+    public void setIcon(String icon)
+    {
+    	this.icon = icon;
+    }
 
 }
