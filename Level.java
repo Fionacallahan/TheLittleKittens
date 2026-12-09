@@ -1,16 +1,19 @@
 public class Level
 {
+    public static String[][] firstPuzzle() {
+        return new String[][] {
+            {"D0","D0","D0","E0","E0","B0"},
+            {"A0","D0","D0","E0","E0","E0"},
+            {"A0","A0","D0","C0","C0","E0"},
+            {"A0","D0","D0","C0","C0","E0"},
+            {"F0","F0","D1","D0","C0","E0"},
+            {"F0","F0","D0","C0","C0","C0"}
+        };
+    }
+
         /*
-Normal Puzzle 1 (6 x 6)
+Normal Puzzle 1 (6 x 6), starting layout in firstPuzzle()
 {
-  "start": [
-    ["D0","D0","D0","E0","E0","B0"],
-    ["A0","D0","D0","E0","E0","E0"],
-    ["A0","A0","D0","C0","C0","E0"],
-    ["A0","D0","D0","C0","C0","E0"],
-    ["F0","F0","D1","D0","C0","E0"],
-    ["F0","F0","D0","C0","C0","C0"]
-  ],
   "solution": [
     ["D0","D0","D0","E0","E0","B1"],
     ["A0","D0","D0","E1","E0","E0"],

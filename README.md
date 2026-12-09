@@ -8,3 +8,9 @@ three lives per level. This is a single player game including different colored 
 
 ## How to run our program?
 
+Run this from the project directory with a JDK installed.
+
+```sh
+javac *.java && java Main
+```
+

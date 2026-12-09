@@ -3,18 +3,37 @@ public class ZagDoku
     Level currentLevel;
     Player player;
     Board board;
+    private ZagDokuWindow window;
 
     public void submitMove()
     {
-        //submit a move.
-        //uses function, CheckValidMove and other functions in GameRules
+        displayBoard();
+        if (window != null) {
+            window.showWin(checkWin());
+        }
+    }
 
+    void submitMove(int row, int col)
+    {
+        Cell cell = board.getCell(row, col);
+        if (cell == null || cell.isLocked()) {
+            return;
+        }
+
+        // TODO: Use GameRules to validate moves once its checks are implemented.
+        if (cell.isEmpty()) {
+            board.placeObject(row, col, new Spike());
+        } else if (cell.hasSpike()) {
+            board.placeObject(row, col, new X());
+        } else {
+            board.removeObject(row, col);
+        }
+        submitMove();
     }
 
     public boolean checkWin()
     {
-        //check after every move
-        return true;
+        return board != null && board.isCompleted();
     }
 
     public void endGame()
@@ -24,33 +43,17 @@ public class ZagDoku
 
     public void displayBoard()
     {
-        
+        if (window != null) {
+            window.refreshTiles();
+        }
     }
-    
 
     public void startGame()
     {
-        
-        //use this as main source of the game
-
-        //Create new object of player 
-        //ask for player's name 
-
-
-        //Ask what level they would like to play 
-        
-
-        //displaytheboard - pass in the level to help choose
-        
-
-        //submitmove() - in a loop function
-        //will need to check the move after every run 
-
-        //checkWin() after every move 
-
-        //EndGame when finished 
+        // TODO: Ask for the player's name and which level they want to play.
+        board = new Board(Level.firstPuzzle());
+        window = new ZagDokuWindow(this, board);
+        displayBoard();
+        window.setVisible(true);
     }
-
-
-
 }
