@@ -102,7 +102,7 @@ public class Board {
         return true;
     }
 
-    private boolean hasAdjacentSpike(int row, int col) {
+    public boolean hasAdjacentSpike(int row, int col) {
         for (int pr = -1; pr <= 1; pr++) {
             for (int pc = -1; pc <= 1; pc++) {
                 if (pr == 0 && pc == 0) continue;
