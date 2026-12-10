@@ -4,6 +4,7 @@ public class ZagDoku
     Player player;
     Board board;
     private ZagDokuWindow window;
+    GameRules game;
 
     public void submitMove()
     {
@@ -22,7 +23,14 @@ public class ZagDoku
 
         // TODO: Use GameRules to validate moves once its checks are implemented.
         if (cell.isEmpty()) {
-            board.placeObject(row, col, new Spike());
+            //checks if valid move due to game rules
+            if(game.isValidMove(row, col, board))
+            {
+                board.placeObject(row, col, new Spike());
+            }
+            else{
+                board.placeObject(row, col, new CrossOut());
+            }
         } else if (cell.hasSpike()) {
             board.placeObject(row, col, new X());
         } else {
@@ -52,6 +60,7 @@ public class ZagDoku
     {
         // TODO: Ask for the player's name and which level they want to play.
     	player = new Player();
+        game = new GameRules();
     	
         board = new Board(Level.firstPuzzle());
         window = new ZagDokuWindow(this, board);
