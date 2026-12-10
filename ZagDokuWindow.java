@@ -21,6 +21,9 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+
 
 class ZagDokuWindow extends JFrame {
     private static final String CONTROLS = "Click a tile to cycle through Spike, X, and empty.";
@@ -62,6 +65,7 @@ class ZagDokuWindow extends JFrame {
     private final JPanel puzzleScreen = new JPanel(new BorderLayout(0, 10));
     private final JLabel status = new JLabel(CONTROLS);
     private final JButton next = new JButton("Next");
+    private final JTextField nameField = new JTextField(15);
     private String currentDifficulty;
     private Supplier<String[][]>[] currentPuzzles;
     private int currentIndex;
@@ -102,6 +106,15 @@ class ZagDokuWindow extends JFrame {
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         welcome.add(title);
         welcome.add(Box.createVerticalStrut(24));
+        JLabel nameLabel = new JLabel("Enter your name: ");
+        nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        welcome.add(nameLabel);
+        
+        nameField.setMaximumSize(new Dimension(200, 30));
+        nameField.setAlignmentX(Component.CENTER_ALIGNMENT);
+        welcome.add(nameField);
+        
+        welcome.add(Box.createVerticalStrut(20));
 
         welcome.add(createDifficultyButton("Normal", NORMAL_PUZZLES));
         welcome.add(Box.createVerticalStrut(10));
@@ -117,8 +130,14 @@ class ZagDokuWindow extends JFrame {
         Dimension size = new Dimension(180, 44);
         button.setPreferredSize(size);
         button.setMaximumSize(size);
-        button.addActionListener(event ->
-            startPuzzle(label, puzzles, random.nextInt(puzzles.length)));
+        button.addActionListener(event -> {
+            String name = nameField.getText().trim();
+            
+            if(!name.isEmpty()) {
+            	game.player.setName(name);
+            }
+            startPuzzle(label, puzzles, random.nextInt(puzzles.length));
+        });
         return button;
     }
 
@@ -169,12 +188,18 @@ class ZagDokuWindow extends JFrame {
 
         JButton menu = new JButton("Menu");
         menu.addActionListener(event -> showWelcome());
-        JPanel buttons = new JPanel(new GridLayout(1, 2, 6, 0));
+
+        JLabel playerLabel = new JLabel("Player: " + game.player.getName());
+
+        JPanel buttons = new JPanel(new GridLayout(1, 3, 6, 0));
         buttons.add(menu);
         buttons.add(next);
+        buttons.add(playerLabel);
+
         JPanel footer = new JPanel(new BorderLayout(10, 0));
         footer.add(status, BorderLayout.CENTER);
         footer.add(buttons, BorderLayout.EAST);
+
         puzzleScreen.add(footer, BorderLayout.SOUTH);
 
         puzzleScreen.revalidate();
