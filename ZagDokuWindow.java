@@ -23,6 +23,7 @@ import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.JComboBox;
 
 
 class ZagDokuWindow extends JFrame {
@@ -66,6 +67,11 @@ class ZagDokuWindow extends JFrame {
     private final JLabel status = new JLabel(CONTROLS);
     private final JButton next = new JButton("Next");
     private final JTextField nameField = new JTextField(15);
+    private final String[] animalNames = {"Cat", "Dog", "Bunny", "Panda"};
+    private final String[] animalIcons = {"🐱", "🐶", "🐰", "🐼"};
+    
+    private final JComboBox<String> animalSelector =
+    		new JComboBox<>(animalNames);
     private String currentDifficulty;
     private Supplier<String[][]>[] currentPuzzles;
     private int currentIndex;
@@ -106,6 +112,17 @@ class ZagDokuWindow extends JFrame {
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
         welcome.add(title);
         welcome.add(Box.createVerticalStrut(24));
+        JLabel animalLabel = new JLabel("Choose your animal: ");
+        animalLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        welcome.add(animalLabel);
+        
+        animalSelector.setMaximumSize(new Dimension(200, 30));;
+        animalSelector.setAlignmentX(Component.CENTER_ALIGNMENT);
+        welcome.add(animalSelector);
+        
+        welcome.add(Box.createVerticalStrut(20));
+        
+        
         JLabel nameLabel = new JLabel("Enter your name: ");
         nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         welcome.add(nameLabel);
@@ -136,6 +153,11 @@ class ZagDokuWindow extends JFrame {
             if(!name.isEmpty()) {
             	game.player.setName(name);
             }
+            int selectedIndex = animalSelector.getSelectedIndex();
+            String selectedIcon = animalIcons[selectedIndex];
+            
+            game.player.setIcon(selectedIcon);
+            
             startPuzzle(label, puzzles, random.nextInt(puzzles.length));
         });
         return button;
@@ -189,12 +211,24 @@ class ZagDokuWindow extends JFrame {
         JButton menu = new JButton("Menu");
         menu.addActionListener(event -> showWelcome());
 
-        JLabel playerLabel = new JLabel("Player: " + game.player.getName());
+        JPanel playerInfo = new JPanel(new java.awt.FlowLayout(
+        	    java.awt.FlowLayout.RIGHT, 5, 0));
+
+        	JLabel animalLabel = new JLabel(game.player.getIcon());
+        	animalLabel.setFont(new Font("Dialog", Font.PLAIN, 28));
+
+        	JLabel playerLabel = new JLabel(
+        	    "Player: " + game.player.getName());
+
+        	playerLabel.setFont(new Font("Dialog", Font.PLAIN, 13));
+
+        	playerInfo.add(animalLabel);
+        	playerInfo.add(playerLabel);
 
         JPanel buttons = new JPanel(new GridLayout(1, 3, 6, 0));
         buttons.add(menu);
         buttons.add(next);
-        buttons.add(playerLabel);
+        buttons.add(playerInfo);
 
         JPanel footer = new JPanel(new BorderLayout(10, 0));
         footer.add(status, BorderLayout.CENTER);
