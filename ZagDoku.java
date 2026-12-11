@@ -10,34 +10,50 @@ public class ZagDoku
     {
         displayBoard();
         if (window != null) {
-            window.showWin(checkWin());
+            if(player.getLives() <= 0) {
+            	window.showGameOver();
+            	
+            }else {
+            	window.showWin(checkWin());
+            }
         }
     }
 
-    void submitMove(int row, int col)
-    {
+    void submitMove(int row, int col, boolean spikeSelected) {
+
         Cell cell = board.getCell(row, col);
+
         if (cell == null || cell.isLocked()) {
             return;
         }
 
-        // TODO: Use GameRules to validate moves once its checks are implemented.
-        if (cell.isEmpty()) {
-            //checks if valid move due to game rules
-            if(game.isValidMove(row, col, board))
-            {
+        if (spikeSelected) {
+
+            // Don't place another Spike on an existing Spike
+            if (cell.hasSpike()) {
+                return;
+            }
+
+            // Check whether the Spike placement is valid
+            if (game.isValidMove(row, col, board)) {
                 board.placeObject(row, col, new Spike());
+            } else {
+                player.addMistake();
+
+                if (window != null) {
+                    window.showInvalidMove();
+                }
             }
-            else{
-                board.placeObject(row, col, new CrossOut());
-            }
-        } else if (cell.hasSpike()) {
-            board.placeObject(row, col, new X());
+
         } else {
-            board.removeObject(row, col);
+            // Allow X to replace an existing Spike or X
+            board.placeObject(row, col, new X());
         }
+
+        // Refresh board and check lives/win status
         submitMove();
     }
+
 
     public boolean checkWin()
     {

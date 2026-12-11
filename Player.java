@@ -34,7 +34,10 @@ public class Player {
     public void addMistake()
     {
         this.mistakes++;
-        this.lives--;
+
+        if (lives > 0) {
+            this.lives--;
+        }
     }
 
     public int getScore()

@@ -65,6 +65,9 @@ class ZagDokuWindow extends JFrame {
     private final JPanel screens = new JPanel(cards);
     private final JPanel puzzleScreen = new JPanel(new BorderLayout(0, 10));
     private final JLabel status = new JLabel(CONTROLS);
+    private final JLabel livesLabel = new JLabel("Lives: 3");
+    private final JLabel feedbackLabel = new JLabel(" ");
+    private javax.swing.Timer feedbackTimer;
     private final JButton next = new JButton("Next");
     private final JTextField nameField = new JTextField(15);
     private final String[] animalNames = {"Cat", "Dog", "Bunny", "Panda"};
@@ -77,6 +80,7 @@ class ZagDokuWindow extends JFrame {
     private int currentIndex;
     private Board board;
     private JButton[][] tiles = new JButton[0][0];
+    private boolean spikeSelected = true;
 
     ZagDokuWindow(ZagDoku game, Board board) {
         super("ZagDoku");
@@ -195,9 +199,28 @@ class ZagDokuWindow extends JFrame {
         int size = board.getSize();
         tiles = new JButton[size][size];
 
-        puzzleScreen.add(new JLabel(difficulty
-            + ": One Spike per row, column, and region. Spikes cannot touch."),
-            BorderLayout.NORTH);
+        JPanel header = new JPanel(new BorderLayout());
+
+        JLabel title = new JLabel(difficulty
+            + ": One Spike per row, column, and region. Spikes cannot touch.");
+
+        header.add(title, BorderLayout.WEST);
+
+        livesLabel.setFont(new Font("Dialog", Font.BOLD, 16));
+        header.add(livesLabel, BorderLayout.EAST);
+
+        JPanel topPanel = new JPanel();
+        topPanel.setLayout(new BoxLayout(topPanel, BoxLayout.Y_AXIS));
+
+        topPanel.add(header);
+
+        feedbackLabel.setForeground(Color.RED);
+        feedbackLabel.setFont(new Font("Dialog", Font.BOLD, 14));
+        feedbackLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        topPanel.add(feedbackLabel);
+
+        puzzleScreen.add(topPanel, BorderLayout.NORTH);
 
         JPanel grid = new JPanel(new GridLayout(size, size, 3, 3));
         for (int row = 0; row < size; row++) {
@@ -210,6 +233,17 @@ class ZagDokuWindow extends JFrame {
 
         JButton menu = new JButton("Menu");
         menu.addActionListener(event -> showWelcome());
+        JButton spikeButton = new JButton("Spike");
+        JButton xButton = new JButton("X");
+        
+        spikeButton.addActionListener(event ->{
+        	spikeSelected = true;
+        	status.setText("Selected: Spike");
+        });
+        xButton.addActionListener(event -> {
+        	spikeSelected = false;
+        	status.setText("Selected: X");
+        });
 
         JPanel playerInfo = new JPanel(new java.awt.FlowLayout(
         	    java.awt.FlowLayout.RIGHT, 5, 0));
@@ -225,8 +259,10 @@ class ZagDokuWindow extends JFrame {
         	playerInfo.add(animalLabel);
         	playerInfo.add(playerLabel);
 
-        JPanel buttons = new JPanel(new GridLayout(1, 3, 6, 0));
+        JPanel buttons = new JPanel(new GridLayout(1, 5, 6, 0));
         buttons.add(menu);
+        buttons.add(spikeButton);
+        buttons.add(xButton);
         buttons.add(next);
         buttons.add(playerInfo);
 
@@ -248,11 +284,13 @@ class ZagDokuWindow extends JFrame {
         button.setBackground(REGION_COLORS[(cell.getRegion() - 'A') % REGION_COLORS.length]);
         button.setOpaque(true);
         button.setEnabled(!cell.isLocked());
-        button.addActionListener(event -> game.submitMove(row, col));
+        button.addActionListener(event -> game.submitMove(row, col, spikeSelected));
         return button;
     }
 
     void refreshTiles() {
+    	
+    	livesLabel.setText("Lives: " + game.player.getLives());
         for (int row = 0; row < tiles.length; row++) {
             for (int col = 0; col < tiles[row].length; col++) {
                 Cell cell = board.getCell(row, col);
@@ -293,6 +331,17 @@ class ZagDokuWindow extends JFrame {
         status.setText(won ? "Puzzle solved!" : CONTROLS);
         next.setVisible(won);
     }
+    void showGameOver() {
+        status.setText("GAME OVER! You ran out of lives.");
+
+        next.setVisible(false);
+
+        for (int row = 0; row < tiles.length; row++) {
+            for (int col = 0; col < tiles[row].length; col++) {
+                tiles[row][col].setEnabled(false);
+            }
+        }
+    }
 
     private String tileText(Cell cell) {
         String region = String.valueOf(cell.getRegion());
@@ -303,5 +352,20 @@ class ZagDokuWindow extends JFrame {
             return region;
         }
         return region + " X";
+    }
+    void showInvalidMove() {
+
+        feedbackLabel.setText("WRONG LOCATION! -1 LIFE");
+
+        if (feedbackTimer != null) {
+            feedbackTimer.stop();
+        }
+
+        feedbackTimer = new javax.swing.Timer(2000, event -> {
+            feedbackLabel.setText(" ");
+        });
+
+        feedbackTimer.setRepeats(false);
+        feedbackTimer.start();
     }
 }
