@@ -27,7 +27,7 @@ import javax.swing.JComboBox;
 
 
 class ZagDokuWindow extends JFrame {
-    private static final String CONTROLS = "Click a tile to cycle through Spike, X, and empty.";
+    private static final String CONTROLS = " ";
     private static final String WELCOME_CARD = "welcome";
     private static final String PUZZLE_CARD = "puzzle";
     private static final Color[] REGION_COLORS = {
@@ -179,6 +179,7 @@ class ZagDokuWindow extends JFrame {
         currentIndex = index;
         board = new Board(puzzles[index].get());
         game.board = board;
+        game.player.setLives(3);
         buildPuzzleScreen(difficulty);
         game.displayBoard();
         showWin(false);
@@ -334,7 +335,7 @@ class ZagDokuWindow extends JFrame {
     void showGameOver() {
         status.setText("GAME OVER! You ran out of lives.");
 
-        next.setVisible(false);
+        next.setVisible(true);
 
         for (int row = 0; row < tiles.length; row++) {
             for (int col = 0; col < tiles[row].length; col++) {
